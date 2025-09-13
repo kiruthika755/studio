@@ -4,7 +4,7 @@ import { useState, useEffect, useTransition } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus, Loader2, ListTodo } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -127,7 +127,10 @@ export default function Home() {
     <>
       <div className="flex min-h-screen w-full flex-col items-center bg-background p-4 sm:p-8">
         <div className="w-full max-w-2xl">
-          <header className="mb-8 text-center">
+          <header className="mb-8 flex flex-col items-center text-center">
+             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-card">
+              <ListTodo className="h-8 w-8" />
+            </div>
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
               TaskMaster
             </h1>
