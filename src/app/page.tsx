@@ -130,6 +130,55 @@ export default function Home() {
 
     setSuggestionState({ open: false, suggestions: [], taskId: null, taskText: "" });
   };
+  
+  const handleBulkCategorize = () => {
+    startAiTransition(async () => {
+      const uncategorizedTasks = tasks.filter(task => !task.category);
+
+      if (uncategorizedTasks.length === 0) {
+        toast({
+          title: "No Tasks to Categorize",
+          description: "All your tasks already have a category.",
+        });
+        return;
+      }
+      
+      for (const task of uncategorizedTasks) {
+        try {
+          const result = await suggestCategory({ task: task.text });
+          if (result.categories && result.categories.length > 0) {
+            // This will open the dialog and wait for user interaction
+            await new Promise<void>((resolve) => {
+              setSuggestionState({
+                open: true,
+                suggestions: result.categories,
+                taskId: task.id,
+                taskText: task.text,
+              });
+              
+              const originalOnOpenChange = (open: boolean) => {
+                 setSuggestionState(prev => ({ ...prev, open }));
+                 if (!open) {
+                   resolve();
+                 }
+              };
+              
+              // This is a bit of a hack to chain the dialogs.
+              // We replace the onOpenChange handler to resolve the promise when the dialog is closed.
+              setSuggestionState(prev => ({...prev, onOpenChange: originalOnOpenChange}));
+            });
+          }
+        } catch (error) {
+          console.error("AI enhancement failed for task:", task.text, error);
+          toast({
+            variant: "destructive",
+            title: "AI Error",
+            description: `Could not get category suggestions for "${task.text}".`,
+          });
+        }
+      }
+    });
+  };
 
 
   return (
@@ -137,9 +186,20 @@ export default function Home() {
       <div className="flex min-h-screen w-full flex-col items-center bg-background p-4 sm:p-8">
         <div className="w-full max-w-2xl">
           <header className="mb-8 flex flex-col items-center text-center">
-             <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-card">
-              <Sparkles className="h-8 w-8" />
-            </div>
+             <Button
+                variant="ghost"
+                size="icon"
+                className="mb-4 h-16 w-16 rounded-2xl bg-card transition-transform hover:scale-105"
+                onClick={handleBulkCategorize}
+                disabled={isAiPending}
+                aria-label="Get AI category suggestions for tasks"
+              >
+                {isAiPending ? (
+                  <Loader2 className="h-8 w-8 animate-spin" />
+                ) : (
+                  <Sparkles className="h-8 w-8" />
+                )}
+             </Button>
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
               penmAI todo
             </h1>
