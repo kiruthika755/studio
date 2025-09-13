@@ -24,6 +24,22 @@ type NewTaskForm = z.infer<typeof NewTaskSchema>;
 
 const LOCAL_STORAGE_KEY = "taskmaster-tasks";
 
+// A promise that can be resolved from the outside.
+class Future<T> {
+    promise: Promise<T>;
+    resolve!: (value: T | PromiseLike<T>) => void;
+    reject!: (reason?: any) => void;
+
+    constructor() {
+        this.promise = new Promise((resolve, reject) => {
+            this.resolve = resolve;
+            this.reject = reject;
+        });
+    }
+}
+
+let closeDialogFuture: Future<void> | null = null;
+
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isClient, setIsClient] = useState(false);
@@ -127,8 +143,13 @@ export default function Home() {
     setTasks(tasks.map((task) => 
       task.id === suggestionState.taskId ? { ...task, category } : task
     ));
-
+    
+    // Close the dialog and resolve the future if it exists.
     setSuggestionState({ open: false, suggestions: [], taskId: null, taskText: "" });
+    if (closeDialogFuture) {
+      closeDialogFuture.resolve();
+      closeDialogFuture = null;
+    }
   };
   
   const handleBulkCategorize = () => {
@@ -147,26 +168,15 @@ export default function Home() {
         try {
           const result = await suggestCategory({ task: task.text });
           if (result.categories && result.categories.length > 0) {
-            // This will open the dialog and wait for user interaction
-            await new Promise<void>((resolve) => {
+              closeDialogFuture = new Future();
               setSuggestionState({
                 open: true,
                 suggestions: result.categories,
                 taskId: task.id,
                 taskText: task.text,
               });
-              
-              const originalOnOpenChange = (open: boolean) => {
-                 setSuggestionState(prev => ({ ...prev, open }));
-                 if (!open) {
-                   resolve();
-                 }
-              };
-              
-              // This is a bit of a hack to chain the dialogs.
-              // We replace the onOpenChange handler to resolve the promise when the dialog is closed.
-              setSuggestionState(prev => ({...prev, onOpenChange: originalOnOpenChange}));
-            });
+              // Wait for the user to select a category or close the dialog.
+              await closeDialogFuture.promise;
           }
         } catch (error) {
           console.error("AI enhancement failed for task:", task.text, error);
@@ -180,6 +190,15 @@ export default function Home() {
     });
   };
 
+  const onSuggestionOpenChange = (open: boolean) => {
+    setSuggestionState(prev => ({ ...prev, open }));
+    // If the dialog is being closed, and we are in a bulk operation,
+    // resolve the future to continue to the next task.
+    if (!open && closeDialogFuture) {
+      closeDialogFuture.resolve();
+      closeDialogFuture = null;
+    }
+  };
 
   return (
     <>
@@ -264,7 +283,7 @@ export default function Home() {
       </div>
       <CategorySuggestionDialog 
         open={suggestionState.open}
-        onOpenChange={(open) => setSuggestionState(prev => ({ ...prev, open }))}
+        onOpenChange={onSuggestionOpenChange}
         suggestions={suggestionState.suggestions}
         taskText={suggestionState.taskText}
         onSelectCategory={handleSetCategory}
