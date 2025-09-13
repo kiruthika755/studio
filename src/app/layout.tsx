@@ -3,7 +3,7 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'TaskMaster',
+  title: 'penmAI todo',
   description: 'A sleek, minimalist, and highly functional to-do list application.',
 };
 

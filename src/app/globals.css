@@ -42,33 +42,33 @@
   }
 
   .dark {
-    --background: 220 13% 10%; /* Almost black */
-    --foreground: 0 0% 98%; /* White */
+    --background: 225 9% 10%; /* Notion dark background */
+    --foreground: 210 40% 98%; /* Light gray text */
 
-    --card: 220 13% 14%; /* Slightly lighter than background */
-    --card-foreground: 0 0% 98%;
+    --card: 225 9% 14%; /* Slightly lighter card background */
+    --card-foreground: 210 40% 98%;
 
-    --popover: 220 13% 10%;
-    --popover-foreground: 0 0% 98%;
+    --popover: 225 9% 10%;
+    --popover-foreground: 210 40% 98%;
 
-    --primary: 210 100% 56%; /* Blue for buttons */
+    --primary: 346.8 96.2% 56.9%; /* Notion-like red for primary actions */
     --primary-foreground: 210 40% 98%;
 
-    --secondary: 220 13% 18%; /* Lighter gray for secondary elements */
-    --secondary-foreground: 0 0% 98%;
+    --secondary: 225 9% 18%; /* Lighter gray for secondary elements */
+    --secondary-foreground: 210 40% 98%;
 
-    --muted: 220 13% 18%;
-    --muted-foreground: 220 5% 63%; /* Muted text */
+    --muted: 225 9% 18%;
+    --muted-foreground: 215 20.2% 65.1%; /* Muted text */
 
-    --accent: 210 100% 56%; /* Blue accent */
+    --accent: 346.8 96.2% 56.9%; /* Accent color */
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 0 0% 98%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 210 40% 98%;
 
-    --border: 220 13% 18%;
-    --input: 220 13% 18%;
-    --ring: 210 100% 56%;
+    --border: 225 9% 18%;
+    --input: 225 9% 18%;
+    --ring: 346.8 96.2% 56.9%;
   }
 }
 

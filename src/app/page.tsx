@@ -4,7 +4,7 @@ import { useState, useEffect, useTransition } from "react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { Plus, Loader2, ListTodo } from "lucide-react";
+import { Plus, Loader2, PenSquare } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -129,10 +129,10 @@ export default function Home() {
         <div className="w-full max-w-2xl">
           <header className="mb-8 flex flex-col items-center text-center">
              <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-card">
-              <ListTodo className="h-8 w-8" />
+              <PenSquare className="h-8 w-8" />
             </div>
             <h1 className="font-headline text-4xl font-bold tracking-tighter sm:text-5xl">
-              TaskMaster
+              penmAI todo
             </h1>
             <p className="mt-2 text-muted-foreground">
               A sleek, minimalist, and functional to-do list.
