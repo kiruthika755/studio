@@ -3,4 +3,5 @@ export type Task = {
   text: string;
   completed: boolean;
   category?: string;
+  priority?: 'High' | 'Medium' | 'Low';
 };

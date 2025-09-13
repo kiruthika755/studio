@@ -14,6 +14,7 @@ import type { Task } from "@/types";
 import { TaskItem } from "@/components/task-item";
 import { CategorySuggestionDialog } from "@/components/category-suggestion-dialog";
 import { suggestCategory } from "@/ai/flows/suggest-category";
+import { suggestPriority } from "@/ai/flows/suggest-priority";
 import { Skeleton } from "@/components/ui/skeleton";
 
 const NewTaskSchema = z.object({
@@ -26,7 +27,7 @@ const LOCAL_STORAGE_KEY = "taskmaster-tasks";
 export default function Home() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isClient, setIsClient] = useState(false);
-  const [isPending, startTransition] = useTransition();
+  const [isAiPending, startAiTransition] = useTransition();
 
   const [suggestionState, setSuggestionState] = useState<{
     open: boolean;
@@ -41,7 +42,7 @@ export default function Home() {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<NewTaskForm>({
     resolver: zodResolver(NewTaskSchema),
   });
@@ -78,23 +79,31 @@ export default function Home() {
     setTasks((prev) => [newTask, ...prev]);
     reset();
 
-    startTransition(async () => {
+    startAiTransition(async () => {
       try {
-        const result = await suggestCategory({ task: newTask.text });
-        if (result.categories && result.categories.length > 0) {
+        const [categoryResult, priorityResult] = await Promise.all([
+          suggestCategory({ task: newTask.text }),
+          suggestPriority({ task: newTask.text }),
+        ]);
+
+        if (priorityResult.priority) {
+            setTasks(prev => prev.map(t => t.id === newTask.id ? { ...t, priority: priorityResult.priority } : t));
+        }
+
+        if (categoryResult.categories && categoryResult.categories.length > 0) {
           setSuggestionState({
             open: true,
-            suggestions: result.categories,
+            suggestions: categoryResult.categories,
             taskId: newTask.id,
             taskText: newTask.text,
           });
         }
       } catch (error) {
-        console.error("AI category suggestion failed:", error);
+        console.error("AI enhancement failed:", error);
         toast({
           variant: "destructive",
           title: "AI Error",
-          description: "Could not fetch category suggestions.",
+          description: "Could not get AI enhancements for the task.",
         });
       }
     });
@@ -155,8 +164,8 @@ export default function Home() {
                   <p className="mt-1 text-sm text-destructive">{errors.taskText.message}</p>
                 )}
               </div>
-              <Button type="submit" disabled={isPending}>
-                {isPending ? (
+              <Button type="submit" disabled={isSubmitting || isAiPending}>
+                {(isSubmitting || isAiPending) ? (
                    <Loader2 className="animate-spin" />
                 ) : (
                   <>
